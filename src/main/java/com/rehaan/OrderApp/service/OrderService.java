@@ -10,13 +10,18 @@ import com.rehaan.OrderApp.websocket.OrderNotification;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.List;
 
 @Service
 public class OrderService {
 
-    private final OrderRepository repository;
+    private static final Logger logger =
+            LoggerFactory.getLogger(OrderService.class);
 
+    private final OrderRepository repository;
     private final SimpMessagingTemplate messagingTemplate;
 
     public OrderService(
@@ -27,8 +32,9 @@ public class OrderService {
         this.messagingTemplate = messagingTemplate;
     }
 
-    public Order createOrder(
-            CreateOrderRequest request) {
+    public Order createOrder(CreateOrderRequest request) {
+
+        logger.info("Creating new order with ID: {}", request.getOrderId());
 
         Customer customer =
                 new Customer(
@@ -56,8 +62,13 @@ public class OrderService {
                         request.getItemName()
                 );
 
-        Order savedOrder =
-                repository.save(order);
+        Order savedOrder = repository.save(order);
+
+        logger.info(
+                "Order created successfully. Order ID: {}, Status: {}",
+                savedOrder.getOrderId(),
+                savedOrder.getStatus()
+        );
 
         sendNotification(savedOrder);
 
@@ -66,24 +77,45 @@ public class OrderService {
 
     public List<Order> getAllOrders() {
 
-        return repository.findAll();
+        logger.info("Fetching all orders");
+
+        List<Order> orders = repository.findAll();
+
+        logger.info("Total orders found: {}", orders.size());
+
+        return orders;
     }
 
-    public Order getOrderById(
-            Integer id) {
+    public Order getOrderById(Integer id) {
 
-        return repository.findById(id)
-                .orElseThrow(
-                        () -> new OrderNotFoundException(id)
-                );
+        logger.info("Fetching order with ID: {}", id);
+
+        Order order = repository.findById(id)
+                .orElseThrow(() -> {
+                    logger.error("Order not found with ID: {}", id);
+                    return new OrderNotFoundException(id);
+                });
+
+        logger.info(
+                "Order found. Order ID: {}, Status: {}",
+                order.getOrderId(),
+                order.getStatus()
+        );
+
+        return order;
     }
 
     public Order assignDriver(
             Integer id,
             AssignDriverRequest request) {
 
-        Order order =
-                getOrderById(id);
+        logger.info(
+                "Assigning driver '{}' to order ID: {}",
+                request.getDriverName(),
+                id
+        );
+
+        Order order = getOrderById(id);
 
         Driver driver =
                 new Driver(
@@ -93,48 +125,69 @@ public class OrderService {
 
         order.assignDriver(driver);
 
-        Order updated =
-                repository.save(order);
+        Order updated = repository.save(order);
+
+        logger.info(
+                "Driver assigned successfully. Order ID: {}, Driver: {}, Vehicle: {}",
+                updated.getOrderId(),
+                request.getDriverName(),
+                request.getVehicleNumber()
+        );
 
         sendNotification(updated);
 
         return updated;
     }
 
-    public Order pickupOrder(
-            Integer id) {
+    public Order pickupOrder(Integer id) {
 
-        Order order =
-                getOrderById(id);
+        logger.info("Picking up order ID: {}", id);
+
+        Order order = getOrderById(id);
 
         order.pickup();
 
-        Order updated =
-                repository.save(order);
+        Order updated = repository.save(order);
+
+        logger.info(
+                "Order picked up successfully. Order ID: {}, Status: {}",
+                updated.getOrderId(),
+                updated.getStatus()
+        );
 
         sendNotification(updated);
 
         return updated;
     }
 
-    public Order deliverOrder(
-            Integer id) {
+    public Order deliverOrder(Integer id) {
 
-        Order order =
-                getOrderById(id);
+        logger.info("Delivering order ID: {}", id);
+
+        Order order = getOrderById(id);
 
         order.deliver();
 
-        Order updated =
-                repository.save(order);
+        Order updated = repository.save(order);
+
+        logger.info(
+                "Order delivered successfully. Order ID: {}, Status: {}",
+                updated.getOrderId(),
+                updated.getStatus()
+        );
 
         sendNotification(updated);
 
         return updated;
     }
 
-    private void sendNotification(
-            Order order) {
+    private void sendNotification(Order order) {
+
+        logger.info(
+                "Sending WebSocket notification for Order ID: {}, Status: {}",
+                order.getOrderId(),
+                order.getStatus()
+        );
 
         messagingTemplate.convertAndSend(
                 "/topic/order-status",
@@ -145,11 +198,9 @@ public class OrderService {
                 )
         );
 
-        System.out.println(
-                "🔔 Order "
-                        + order.getOrderId()
-                        + " => "
-                        + order.getStatus()
+        logger.info(
+                "Notification sent successfully for Order ID: {}",
+                order.getOrderId()
         );
     }
 }

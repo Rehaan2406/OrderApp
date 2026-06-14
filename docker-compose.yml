@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: orderapp-postgres
+    environment:
+      POSTGRES_DB: App
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: rehaan
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+  orderapp:
+    build: .
+    container_name: orderapp
+    depends_on:
+      - postgres
+    ports:
+      - "8080:8080"
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://host.docker.internal:5432/App
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: rehaan
+
+volumes:
+  postgres_data:
