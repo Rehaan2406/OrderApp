@@ -3,7 +3,18 @@ package com.rehaan.OrderApp.model;
 public enum OrderStatus {
 
     CREATED,
-    ASSIGNED,
+
+    DRIVER_ASSIGNED,
+
     PICKED_UP,
-    DELIVERED
+
+    IN_TRANSIT,
+
+    OUT_FOR_DELIVERY,
+
+    DELIVERED,
+
+    CANCELLED,
+
+    RETURNED
 }

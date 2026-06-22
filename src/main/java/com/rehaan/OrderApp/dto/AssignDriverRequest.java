@@ -1,33 +1,17 @@
 package com.rehaan.OrderApp.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 public class AssignDriverRequest {
 
-    @NotBlank
-    private String driverName;
+    @NotNull
+    private Long driverId;
 
-    @NotBlank
-    private String vehicleNumber;
-
-    public AssignDriverRequest() {
+    public Long getDriverId() {
+        return driverId;
     }
 
-    public String getDriverName() {
-        return driverName;
-    }
-
-    public void setDriverName(
-            String driverName) {
-        this.driverName = driverName;
-    }
-
-    public String getVehicleNumber() {
-        return vehicleNumber;
-    }
-
-    public void setVehicleNumber(
-            String vehicleNumber) {
-        this.vehicleNumber = vehicleNumber;
+    public void setDriverId(Long driverId) {
+        this.driverId = driverId;
     }
 }
