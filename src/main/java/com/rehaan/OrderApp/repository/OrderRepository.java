@@ -1,10 +1,17 @@
 package com.rehaan.OrderApp.repository;
 
 import com.rehaan.OrderApp.model.Order;
+import com.rehaan.OrderApp.model.OrderStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
-@Repository
+import java.util.List;
+
 public interface OrderRepository
-        extends JpaRepository<Order, Integer> {
+        extends JpaRepository<Order, Long> {
+
+    List<Order> findByStatus(
+            OrderStatus status);
+
+    List<Order> findByCustomer_Name(
+            String name);
 }

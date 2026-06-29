@@ -2,7 +2,9 @@ package com.rehaan.OrderApp.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -11,65 +13,72 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(
-            OrderNotFoundException.class)
+    @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<?> handleNotFound(
-            OrderNotFoundException ex) {
+            ResourceNotFoundException ex) {
 
-        Map<String,Object> error =
-                new HashMap<>();
-
-        error.put(
-                "timestamp",
-                LocalDateTime.now());
-
-        error.put(
-                "message",
-                ex.getMessage());
-
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(error);
+        return buildResponse(
+                ex.getMessage(),
+                HttpStatus.NOT_FOUND);
     }
 
-    @ExceptionHandler(
-            InvalidOrderStateException.class)
-    public ResponseEntity<?> handleState(
+    @ExceptionHandler(DriverUnavailableException.class)
+    public ResponseEntity<?> handleDriverUnavailable(
+            DriverUnavailableException ex) {
+
+        return buildResponse(
+                ex.getMessage(),
+                HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(InvalidOrderStateException.class)
+    public ResponseEntity<?> handleInvalidState(
             InvalidOrderStateException ex) {
 
-        Map<String,Object> error =
-                new HashMap<>();
-
-        error.put(
-                "timestamp",
-                LocalDateTime.now());
-
-        error.put(
-                "message",
-                ex.getMessage());
-
-        return ResponseEntity
-                .badRequest()
-                .body(error);
+        return buildResponse(
+                ex.getMessage(),
+                HttpStatus.BAD_REQUEST);
     }
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<?> handleGeneral(
-            Exception ex) {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<?> validationError(
+            MethodArgumentNotValidException ex) {
 
-        Map<String,Object> error =
+        Map<String, String> errors =
                 new HashMap<>();
 
-        error.put(
+        ex.getBindingResult()
+                .getFieldErrors()
+                .forEach(error ->
+                        errors.put(
+                                error.getField(),
+                                error.getDefaultMessage()));
+
+        return ResponseEntity.badRequest()
+                .body(errors);
+    }
+
+    private ResponseEntity<?> buildResponse(
+            String message,
+            HttpStatus status) {
+
+        Map<String, Object> response =
+                new HashMap<>();
+
+        response.put(
                 "timestamp",
                 LocalDateTime.now());
 
-        error.put(
-                "message",
-                ex.getMessage());
+        response.put(
+                "status",
+                status.value());
 
-        return ResponseEntity
-                .internalServerError()
-                .body(error);
+        response.put(
+                "message",
+                message);
+
+        return new ResponseEntity<>(
+                response,
+                status);
     }
 }

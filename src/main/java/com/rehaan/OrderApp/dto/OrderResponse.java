@@ -4,39 +4,32 @@ import com.rehaan.OrderApp.model.OrderStatus;
 
 public class OrderResponse {
 
-    private Integer orderId;
+    private Long orderId;
+
+    private String customerName;
+
+    private String driverName;
+
     private String itemName;
-    private int quantity;
+
     private double amount;
+
     private OrderStatus status;
 
-    public OrderResponse() {
-    }
-
-    public OrderResponse(
-            Integer orderId,
-            String itemName,
-            int quantity,
-            double amount,
-            OrderStatus status) {
-
-        this.orderId = orderId;
-        this.itemName = itemName;
-        this.quantity = quantity;
-        this.amount = amount;
-        this.status = status;
-    }
-
-    public Integer getOrderId() {
+    public Long getOrderId() {
         return orderId;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public String getDriverName() {
+        return driverName;
     }
 
     public String getItemName() {
         return itemName;
-    }
-
-    public int getQuantity() {
-        return quantity;
     }
 
     public double getAmount() {
@@ -45,5 +38,29 @@ public class OrderResponse {
 
     public OrderStatus getStatus() {
         return status;
+    }
+
+    public void setOrderId(Long orderId) {
+        this.orderId = orderId;
+    }
+
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
+
+    public void setDriverName(String driverName) {
+        this.driverName = driverName;
+    }
+
+    public void setItemName(String itemName) {
+        this.itemName = itemName;
+    }
+
+    public void setAmount(double amount) {
+        this.amount = amount;
+    }
+
+    public void setStatus(OrderStatus status) {
+        this.status = status;
     }
 }

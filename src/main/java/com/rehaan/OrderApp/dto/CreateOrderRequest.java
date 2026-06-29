@@ -1,98 +1,60 @@
 package com.rehaan.OrderApp.dto;
 
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 public class CreateOrderRequest {
 
-    @NotNull
-    private Integer orderId;
+    @NotNull(message = "Customer ID is required")
+    private Long customerId;
 
-    @NotBlank
-    private String customerName;
-
-    @NotBlank
-    private String customerEmail;
-
-    @NotBlank
-    private String customerPhone;
-
-    @NotBlank
-    private String customerAddress;
-
-    @NotBlank
+    @NotBlank(message = "Item name is required")
+    @Size(min = 2, max = 100,
+            message = "Item name must be between 2 and 100 characters")
     private String itemName;
 
-    @Positive
+    @Positive(message = "Quantity must be greater than 0")
     private int quantity;
 
-    @Positive
+    @Positive(message = "Amount must be greater than 0")
     private double amount;
 
-    @NotBlank
+    private boolean paid;
+
+    private String paymentMethod;
+
+    private String remarks;
+
+    @NotBlank(message = "City is required")
     private String city;
 
-    @NotBlank
+    @NotBlank(message = "State is required")
     private String state;
 
-    @NotBlank
+    @NotBlank(message = "Country is required")
     private String country;
 
-    @NotBlank
+    @NotBlank(message = "Pincode is required")
     private String pincode;
 
     public CreateOrderRequest() {
     }
 
-    public Integer getOrderId() {
-        return orderId;
+    public Long getCustomerId() {
+        return customerId;
     }
 
-    public void setOrderId(Integer orderId) {
-        this.orderId = orderId;
-    }
-
-    public String getCustomerName() {
-        return customerName;
-    }
-
-    public void setCustomerName(
-            String customerName) {
-        this.customerName = customerName;
-    }
-
-    public String getCustomerEmail() {
-        return customerEmail;
-    }
-
-    public void setCustomerEmail(
-            String customerEmail) {
-        this.customerEmail = customerEmail;
-    }
-
-    public String getCustomerPhone() {
-        return customerPhone;
-    }
-
-    public void setCustomerPhone(
-            String customerPhone) {
-        this.customerPhone = customerPhone;
-    }
-
-    public String getCustomerAddress() {
-        return customerAddress;
-    }
-
-    public void setCustomerAddress(
-            String customerAddress) {
-        this.customerAddress = customerAddress;
+    public void setCustomerId(Long customerId) {
+        this.customerId = customerId;
     }
 
     public String getItemName() {
         return itemName;
     }
 
-    public void setItemName(
-            String itemName) {
+    public void setItemName(String itemName) {
         this.itemName = itemName;
     }
 
@@ -100,8 +62,7 @@ public class CreateOrderRequest {
         return quantity;
     }
 
-    public void setQuantity(
-            int quantity) {
+    public void setQuantity(int quantity) {
         this.quantity = quantity;
     }
 
@@ -109,17 +70,39 @@ public class CreateOrderRequest {
         return amount;
     }
 
-    public void setAmount(
-            double amount) {
+    public void setAmount(double amount) {
         this.amount = amount;
+    }
+
+    public boolean isPaid() {
+        return paid;
+    }
+
+    public void setPaid(boolean paid) {
+        this.paid = paid;
+    }
+
+    public String getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(String paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public String getRemarks() {
+        return remarks;
+    }
+
+    public void setRemarks(String remarks) {
+        this.remarks = remarks;
     }
 
     public String getCity() {
         return city;
     }
 
-    public void setCity(
-            String city) {
+    public void setCity(String city) {
         this.city = city;
     }
 
@@ -127,8 +110,7 @@ public class CreateOrderRequest {
         return state;
     }
 
-    public void setState(
-            String state) {
+    public void setState(String state) {
         this.state = state;
     }
 
@@ -136,8 +118,7 @@ public class CreateOrderRequest {
         return country;
     }
 
-    public void setCountry(
-            String country) {
+    public void setCountry(String country) {
         this.country = country;
     }
 
@@ -145,8 +126,8 @@ public class CreateOrderRequest {
         return pincode;
     }
 
-    public void setPincode(
-            String pincode) {
+    public void setPincode(String pincode) {
         this.pincode = pincode;
     }
 }
+
